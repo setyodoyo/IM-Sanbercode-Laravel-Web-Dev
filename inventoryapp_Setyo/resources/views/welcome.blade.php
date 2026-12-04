@@ -1,9 +1,10 @@
 @extends('layouts.master')
 @section('title')
-    <h1>SELAMAT DATANG!</h1>
+    Selamat Datang!
 @endsection
 
 @section('content')
+    <h1>SELAMAT DATANG!</h1>
     <h2>
         Terima kasih telah bergabung di Sanberbook,
         {{ $firstname }} {{ $lastname }}.

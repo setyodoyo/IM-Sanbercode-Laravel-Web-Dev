@@ -1,6 +1,6 @@
 @extends('layouts.master')
 @section('title')
-    <h1>Buat Account Baru!</h1>
+    Buat Account Baru!
 @endsection
 
 @section('content')

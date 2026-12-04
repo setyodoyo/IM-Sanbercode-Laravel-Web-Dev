@@ -20,7 +20,15 @@
                       <i class="ti ti-user fs-6"></i>
                       <p class="mb-0 fs-3">My Profile</p>
                     </a>
-                    <a href="./authentication-login.html" class="btn btn-outline-primary mx-3 mt-2 d-block">Logout</a>
+                    @auth
+                        <form action="{{ route('logout') }}" method="POST" class="mx-3 mt-2">
+                            @csrf
+                            <button type="submit" class="btn btn-outline-primary w-100"
+                                onclick="return confirm('Apakah Anda yakin ingin logout?')">
+                                Logout
+                            </button>
+                        </form>
+                    @endauth
                   </div>
                 </div>
               </li>

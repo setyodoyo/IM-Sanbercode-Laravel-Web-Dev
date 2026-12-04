@@ -3,11 +3,16 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Carbon\Carbon;
+use App\Models\Category;
 
 class CategoryController extends Controller
 {
+    public function index()
+    {
+        $categories = Category::all();
+        return view('category.tampil', ['categories' => $categories]);
+    }
+
     public function create()
     {
         return view('category.tambah');
@@ -25,35 +30,25 @@ class CategoryController extends Controller
             'min' => 'Inputan :attribute minimal :min karakter.',
         ]);
 
-        $now = Carbon::now();          
-
         // Insert Data
-        DB::table('categories')->insert([
+        Category::create([
             'name' => $request->input('name'),
             'description' => $request->input('description'),
-            'created_at' => $now,
-            'updated_at' => $now,
         ]);
 
-        // Tampil Semua Category
-        return redirect('/category')->with('success', 'Berhasil Tambah Genre!');
+        return redirect('/category')->with('success', 'Berhasil Tambah Category!');
     }
 
-    public function index()
+    public function show(string $id)
     {
-        $categories = DB::table('categories')->get();
-        return view('category.tampil', ['categories' => $categories]);
-    }
+        $category = Category::with('products')->findOrFail($id);
 
-    public function show($id)
-    {
-        $category = DB::table('categories')->find($id);
         return view('category.detail', ['category' => $category]);
     }
 
     public function edit($id)
     {
-        $category = DB::table('categories')->find($id);
+        $category = Category::findOrFail($id);
         return view('category.edit', ['category' => $category]);
     }
 
@@ -69,25 +64,33 @@ class CategoryController extends Controller
             'min' => 'Inputan :attribute minimal :min karakter.',
         ]);
 
-        $now = Carbon::now();          
-
         // Update Data
-        DB::table('categories')->where('id', $id)->update([
+        $category = Category::findOrFail($id);
+
+        $category->update([
             'name' => $request->input('name'),
             'description' => $request->input('description'),
-            'updated_at' => $now,
         ]);
 
-        // Tampil Semua Category
-        return redirect('/category')->with('success', 'Berhasil Update Genre!');
+        return redirect('/category')->with('success', 'Berhasil Update Category!');
     }
 
-    public function destroy($id)
+    public function destroy(string $id)
     {
-        // Hapus Data
-        DB::table('categories')->where('id', $id)->delete();
+        $category = Category::findOrFail($id);
 
-        // Tampil Semua Category
-        return redirect('/category')->with('success', 'Berhasil Hapus Genre!');
+        if ($category->products()->exists()) {
+            return redirect('/category')->with(
+                'error',
+                'Category tidak dapat dihapus karena masih memiliki Product!'
+            );
+        }
+
+        $category->delete();
+
+        return redirect('/category')->with(
+            'success',
+            'Berhasil Delete Category!'
+        );
     }
 }
